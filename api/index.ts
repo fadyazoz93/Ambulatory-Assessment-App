@@ -1912,14 +1912,22 @@ export default async function handler(req: any, res: any) {
 
         case 'submitKpiForm': {
           const form = args[0];
+          if (!form || !form.date || !form.indicator) {
+            result = { success: false, error: 'يرجى إدخال التاريخ والمؤشر' };
+            break;
+          }
           const dateObj = new Date(form.date);
+          if (Number.isNaN(dateObj.getTime())) {
+            result = { success: false, error: 'التاريخ المدخل غير صالح' };
+            break;
+          }
           const month = dateObj.getMonth() + 1;
           const year = dateObj.getFullYear();
           const timestampStr = new Date().toISOString();
           const dateStr = dateObj.toISOString().slice(0, 10);
           const procMap = await getQuestionToProcedureMap(centerId);
 
-          for (const ans of form.answers) {
+          for (const ans of (Array.isArray(form.answers) ? form.answers : [])) {
             const proc = ans.procedure || procMap[`${form.indicator}___${ans.question}`] || 'عام';
             await db.execute({
               sql: `INSERT INTO assessment_data (
@@ -1932,9 +1940,9 @@ export default async function handler(req: any, res: any) {
                 dateStr,
                 month,
                 year,
-                form.inspector,
-                form.department,
-                form.category,
+                (form.inspector || '').trim(),
+                (form.department || '').trim(),
+                (form.category || '').trim(),
                 form.sessionNum,
                 form.indicator,
                 proc,
@@ -1942,8 +1950,8 @@ export default async function handler(req: any, res: any) {
                 ans.answer,
                 ans.note || '',
                 timestampStr,
-                form.targetName || '',
-                form.targetJobId || ''
+                (form.targetName || '').trim(),
+                (form.targetJobId || '').trim()
               ]
             });
           }
@@ -2091,7 +2099,7 @@ export default async function handler(req: any, res: any) {
               id: r.id,
               month: `${y}-${("0" + m).slice(-2)}`,
               date: r.Date || `${y}-${("0" + m).slice(-2)}-01`,
-              inspector: r.Inspector || 'مسؤول التقييم',
+              inspector: r.Inspector || '',
               department: r.Department || '',
               category: r.Category || '',
               sessionNumber: r.Session_Number !== null && r.Session_Number !== undefined ? Number(r.Session_Number) : 1,
@@ -2198,7 +2206,7 @@ export default async function handler(req: any, res: any) {
                 finalDate,
                 m,
                 y,
-                r.inspector || 'مسؤول التقييم',
+                r.inspector || '',
                 r.department || '',
                 r.category || '',
                 r.sessionNumber || 1,
@@ -2303,7 +2311,7 @@ export default async function handler(req: any, res: any) {
                     sessionDate,
                     m,
                     y,
-                    r.Inspector || r.inspector || 'مسؤول التقييم',
+                    r.Inspector || r.inspector || '',
                     r.Department || r.department || '',
                     r.Category || r.category || '',
                     newSessionNumber,

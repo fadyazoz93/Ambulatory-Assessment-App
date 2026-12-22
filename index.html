@@ -1428,11 +1428,11 @@
          <!-- Filters -->
          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-5">
             <div>
-              <label class="label">التاريخ</label>
-              <input type="date" id="date" class="input tabular-nums">
+              <label class="label">التاريخ <span class="text-red-500">*</span></label>
+              <input type="date" id="date" class="input tabular-nums" onchange="checkSession()">
             </div>
             <div>
-              <label class="label">القائم بالتقييم</label>
+              <label class="label">القائم بالتقييم <span class="text-xs text-slate-400 font-normal">(اختياري)</span></label>
               <select id="inspector" class="input"></select>
             </div>
             <div>
@@ -1444,15 +1444,15 @@
               <select id="category" class="input" onchange="checkSession()"></select>
             </div>
             <div>
-              <label class="label">المؤشر</label>
+              <label class="label">المؤشر <span class="text-red-500">*</span></label>
               <select id="indicator" class="input" onchange="onIndicatorChange()"></select>
             </div>
             <div>
-              <label class="label">الاسم (اختياري)</label>
+              <label class="label">الاسم <span class="text-xs text-slate-400 font-normal">(اختياري)</span></label>
               <input type="text" id="target_name" class="input" placeholder="اسم المستهدف بالتقييم">
             </div>
             <div>
-              <label class="label">الوظيفة / الرقم الطبي (اختياري)</label>
+              <label class="label">الوظيفة / الرقم الطبي <span class="text-xs text-slate-400 font-normal">(اختياري)</span></label>
               <input type="text" id="target_job_id" class="input" placeholder="الوظيفة أو الرقم">
             </div>
             
@@ -2174,7 +2174,7 @@
           select.innerHTML = `<option value="">${placeholder}</option>` + (arr||[]).map(x => `<option value="${x}">${x}</option>`).join('');
           if(current) select.value = current;
        };
-       fill('inspector', config.inspectors, false);
+       fill('inspector', config.inspectors, true);
        fill('department', config.departments, true);
        fill('category', config.categories, true);
        
@@ -2750,14 +2750,14 @@
     }
 
     function submitForm() {
-       const date = el('date').value;
-       const inspector = el('inspector').value;
-       const department = el('department').value.trim();
-       const category = el('category').value.trim();
-       const indicator = el('indicator').value;
+       const date = (el('date').value || '').trim();
+       const inspector = (el('inspector').value || '').trim();
+       const department = (el('department').value || '').trim();
+       const category = (el('category').value || '').trim();
+       const indicator = (el('indicator').value || '').trim();
 
-       if(!date || !inspector || !indicator) {
-          alert('يرجى استكمال البيانات الأساسية (التاريخ، القائم بالتقييم، والمؤشر)'); return;
+       if(!date || !indicator) {
+          alert('يرجى استكمال البيانات الأساسية (التاريخ والمؤشر)'); return;
        }
        
        if (!currentSession) {
